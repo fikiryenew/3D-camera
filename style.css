@@ -1,0 +1,425 @@
+:root {
+  --bg-top: #1a0b2e;
+  --bg-bottom: #0b0616;
+  --purple-glow: #a855f7;
+  --pink-accent: #f472b6;
+  --bubble-bg: rgba(36, 17, 66, 0.92);
+  --bubble-border: rgba(244, 114, 182, 0.65);
+  --skin-lid: #e8beaf;
+  --skin-lid-shadow: #cfa193;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #2d1452 0%, var(--bg-top) 45%, var(--bg-bottom) 100%);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #f5d0fe;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1150px;
+  touch-action: none;
+}
+
+.ambient-glow {
+  position: absolute;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.25) 0%, rgba(168, 85, 247, 0.16) 45%, transparent 72%);
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+.character-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-style: preserve-3d;
+}
+
+/* Speech Bubble */
+.speech-bubble {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: var(--bubble-bg);
+  border: 1.5px solid var(--bubble-border);
+  color: #fdf4ff;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  box-shadow: 0 12px 30px rgba(168, 85, 247, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  opacity: 0;
+  transform: translateY(10px) scale(0.88);
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 30;
+  white-space: nowrap;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--bubble-bg);
+  border-right: 1.5px solid var(--bubble-border);
+  border-bottom: 1.5px solid var(--bubble-border);
+  transform: rotate(45deg);
+}
+
+.speech-bubble.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Floating Wrapper */
+.character-float {
+  animation: floatBob 4.4s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.floor-shadow {
+  position: absolute;
+  bottom: -24px;
+  width: 240px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.5) 0%, rgba(15, 7, 30, 0.72) 55%, transparent 76%);
+  filter: blur(10px);
+  animation: shadowPulse 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* 3D Portrait Rig (JS owns transform) */
+.portrait-rig {
+  position: relative;
+  width: min(330px, 78vw);
+  aspect-ratio: 9 / 15.5;
+  transform-style: preserve-3d;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.portrait-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: #1b0f2f;
+  border: 2px solid rgba(244, 114, 182, 0.42);
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.6),
+    0 0 38px rgba(168, 85, 247, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  transform-style: preserve-3d;
+}
+
+.portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  pointer-events: none;
+  transition: filter 0.32s ease, transform 0.32s ease;
+}
+
+.mood-tint {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, transparent 45%, rgba(168, 85, 247, 0.18) 100%);
+  pointer-events: none;
+  transition: background 0.35s ease, opacity 0.35s ease;
+}
+
+/* Interactive Face Hitbox aligned with the reference photo */
+.face-overlay {
+  position: absolute;
+  top: 26%;
+  left: 16%;
+  width: 68%;
+  height: 44%;
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+
+/* Subtle Brow Tint for sad/curious emphasis */
+.brow-tint {
+  position: absolute;
+  top: 27%;
+  width: 24%;
+  height: 5.5%;
+  border-radius: 999px;
+  background: rgba(66, 36, 28, 0.65);
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brow-left { left: 14%; }
+.brow-right { right: 20%; }
+
+/* Eye Slots aligned to her eyes in the photo */
+.eye-slot {
+  position: absolute;
+  top: 37%;
+  width: 18%;
+  height: 13.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: inset 0 0 6px rgba(45, 24, 18, 0.18);
+  transition: transform 0.24s ease;
+}
+
+.eye-left { left: 19%; }
+.eye-right { left: 53%; }
+
+.pupil-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.iris-glint {
+  position: relative;
+  width: 58%;
+  height: 82%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #4b3222 25%, #23140e 78%, rgba(35, 20, 14, 0.15) 100%);
+  opacity: 0.72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, transform 0.24s ease;
+}
+
+.iris-core {
+  width: 48%;
+  height: 48%;
+  border-radius: 50%;
+  background: #0d0705;
+}
+
+.catchlight {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.catchlight.big { width: 28%; height: 28%; top: 14%; right: 16%; }
+.catchlight.small { width: 13%; height: 13%; bottom: 16%; left: 18%; opacity: 0.85; }
+
+/* Realistic Skin-Toned Eyelids for Blinking */
+.eyelid {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  height: 58%;
+  background: linear-gradient(180deg, var(--skin-lid-shadow) 0%, var(--skin-lid) 100%);
+  z-index: 6;
+  transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.eyelid-top {
+  top: 0;
+  transform: translateY(-108%);
+  border-bottom: 1.5px solid rgba(58, 30, 22, 0.55);
+}
+
+.eyelid-bottom {
+  bottom: 0;
+  transform: translateY(108%);
+  border-top: 1px solid rgba(58, 30, 22, 0.35);
+}
+
+.eye-slot.blinking .eyelid-top,
+.eye-slot.blinking .eyelid-bottom {
+  transform: translateY(0%);
+}
+
+/* Tears (visible when sad) */
+.tear {
+  position: absolute;
+  bottom: -14px;
+  left: 36%;
+  width: 9px;
+  height: 15px;
+  border-radius: 50% 50% 60% 60%;
+  background: linear-gradient(180deg, rgba(224, 242, 254, 0.95), rgba(56, 189, 248, 0.9));
+  opacity: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* Cheek Blush */
+.cheek {
+  position: absolute;
+  top: 56%;
+  width: 18%;
+  height: 10%;
+  border-radius: 50%;
+  background: rgba(244, 114, 182, 0.38);
+  filter: blur(8px);
+  opacity: 0.3;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.cheek-left { left: 10%; }
+.cheek-right { right: 16%; }
+
+/* Expression Mouth Overlay */
+.mouth-overlay {
+  position: absolute;
+  top: 72%;
+  left: 28%;
+  width: 34%;
+  height: 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sad-mouth,
+.curious-mouth {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Soft pout overlay when sad */
+.sad-mouth {
+  width: 72%;
+  height: 55%;
+  border-radius: 50% 50% 10% 10%;
+  border-top: 4px solid #a8425c;
+  background: radial-gradient(ellipse at 50% 25%, rgba(232, 190, 175, 0.85) 0%, rgba(232, 190, 175, 0.35) 60%, transparent 100%);
+  transform: translateY(4px) scale(0.9);
+}
+
+/* Subtle curious "o" lip tint */
+.curious-mouth {
+  width: 28%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 66, 92, 0.72) 0%, rgba(232, 190, 175, 0.25) 100%);
+  transform: scale(0.7);
+}
+
+/* --- EMOTIONAL STATES --- */
+.portrait-rig.state-happy .portrait-img {
+  filter: brightness(1.04) saturate(1.08);
+}
+.portrait-rig.state-happy .cheek {
+  opacity: 0.75;
+  transform: scale(1.1);
+}
+
+.portrait-rig.state-curious .portrait-img {
+  filter: brightness(1.02) contrast(1.03);
+}
+.portrait-rig.state-curious .brow-left {
+  opacity: 0.45;
+  transform: translateY(-6px) rotate(-8deg);
+}
+.portrait-rig.state-curious .iris-glint {
+  transform: scale(1.1);
+}
+.portrait-rig.state-curious .curious-mouth {
+  opacity: 0.7;
+  transform: scale(1);
+}
+
+.portrait-rig.state-sad .portrait-img {
+  filter: brightness(0.92) saturate(0.72) contrast(1.04);
+}
+.portrait-rig.state-sad .mood-tint {
+  background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.08) 25%, rgba(30, 12, 58, 0.42) 100%);
+}
+.portrait-rig.state-sad .brow-left {
+  opacity: 0.75;
+  transform: translateY(-5px) rotate(18deg);
+}
+.portrait-rig.state-sad .brow-right {
+  opacity: 0.75;
+  transform: translateY(-5px) rotate(-18deg);
+}
+.portrait-rig.state-sad .eye-slot {
+  transform: scaleY(0.88);
+}
+.portrait-rig.state-sad .cheek {
+  opacity: 0.1;
+}
+.portrait-rig.state-sad .sad-mouth {
+  opacity: 0.9;
+  transform: translateY(2px) scale(1);
+}
+.portrait-rig.state-sad .tear {
+  opacity: 0.95;
+  animation: tearDrop 1.3s ease-in infinite;
+}
+
+.hint {
+  position: absolute;
+  bottom: 22px;
+  font-size: 0.88rem;
+  color: rgba(245, 208, 254, 0.76);
+  pointer-events: none;
+  text-align: center;
+  padding: 0 16px;
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shadowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(0.86); opacity: 0.55; }
+}
+
+@keyframes tearDrop {
+  0% { transform: translateY(0) scale(0.8); opacity: 0.95; }
+  100% { transform: translateY(32px) scale(1.05); opacity: 0; }
+}
+
+@media (max-width: 520px) {
+  .speech-bubble {
+    font-size: 0.92rem;
+    padding: 10px 16px;
+  }
+}

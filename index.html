@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Realistic Portrait Character</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <div class="character-wrap" id="characterWrap">
+      <!-- Single speech bubble container (never overlaps) -->
+      <div class="speech-bubble" id="speechBubble" role="status" aria-live="polite">
+        Yay! You're here! 💜
+      </div>
+
+      <div class="floor-shadow" id="floorShadow" aria-hidden="true"></div>
+
+      <div class="character-float">
+        <div
+          class="portrait-rig state-idle"
+          id="girlRig"
+          role="img"
+          aria-label="Interactive realistic portrait character"
+        >
+          <!-- 3D Tiltable Portrait Frame -->
+          <div class="portrait-card" id="portraitCard">
+            <!-- Base Realistic Reference Photo -->
+            <img
+              src="089491d5564a8893e837595683bd0fd7.jpg"
+              alt="Woman in purple floral dress with earrings"
+              class="portrait-img"
+              draggable="false"
+            />
+
+            <!-- Subtle lighting & mood tint overlay -->
+            <div class="mood-tint" aria-hidden="true"></div>
+
+            <!-- Interactive Face Hit Target (used for touch/click sad reaction) -->
+            <div class="face-overlay" id="faceTarget">
+              <!-- Subtle Sad Brow Shade -->
+              <div class="brow-tint brow-left" id="browLeft"></div>
+              <div class="brow-tint brow-right" id="browRight"></div>
+
+              <!-- Left Eye Tracking & Blink Layer -->
+              <div class="eye-slot eye-left" id="eyeLeft">
+                <div class="pupil-track" id="pupilLeft">
+                  <div class="iris-glint">
+                    <div class="iris-core"></div>
+                    <div class="catchlight big"></div>
+                    <div class="catchlight small"></div>
+                  </div>
+                </div>
+                <div class="eyelid eyelid-top"></div>
+                <div class="eyelid eyelid-bottom"></div>
+                <div class="tear" aria-hidden="true"></div>
+              </div>
+
+              <!-- Right Eye Tracking & Blink Layer -->
+              <div class="eye-slot eye-right" id="eyeRight">
+                <div class="pupil-track" id="pupilRight">
+                  <div class="iris-glint">
+                    <div class="iris-core"></div>
+                    <div class="catchlight big"></div>
+                    <div class="catchlight small"></div>
+                  </div>
+                </div>
+                <div class="eyelid eyelid-top"></div>
+                <div class="eyelid eyelid-bottom"></div>
+                <div class="tear" aria-hidden="true"></div>
+              </div>
+
+              <!-- Cheek Blush / Glow -->
+              <div class="cheek cheek-left"></div>
+              <div class="cheek cheek-right"></div>
+
+              <!-- Expression Mouth Overlay (hidden when happy/smiling, fades in for curious/sad) -->
+              <div class="mouth-overlay" id="mouthOverlay" aria-hidden="true">
+                <div class="sad-mouth"></div>
+                <div class="curious-mouth"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">Move cursor or drag to look • Tap or click her face to tickle</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
